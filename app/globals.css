@@ -1,26 +1,174 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-theme="light"] {
+  --bg: #FFFFFF;
+  --bg-secondary: #F6F6F4;
+  --bg-elevated: #FFFFFF;
+  --text: #141414;
+  --text-muted: #595959;
+  --border: rgba(20, 20, 20, 0.14);
+  --surface-nav: rgba(255, 255, 255, 0.88);
+  --dot-color: rgba(20, 20, 20, 0.085);
+  --ink-stroke: #141414;
+  --sticker-outline: #FFFFFF;
+
+  --surface-dev: #F2F4FA;
+  --surface-hero-dev: #EEF2F9;
+  --surface-design: #FAF2F8;
+  --surface-community: #FCF6F1;
+  --surface-hero-community: #FFFDF7;
+  --notebook-line: rgba(28, 27, 25, 0.07);
+
+  --accent-home: #FFD43B;
+  --accent-dev: #3D5AFE;
+  --accent-design: #FF4FD8;
+  --accent-community: #FF7A3D;
+
+  --type-hero: clamp(2.5rem, 5.2vw, 4.75rem);
+  --type-section: clamp(1.75rem, 3vw, 2.75rem);
+  --type-card: clamp(1.125rem, 1.4vw, 1.375rem);
+  --type-body: clamp(1.0625rem, 0.3vw + 1rem, 1.125rem);
+  --type-small: 0.875rem;
+}
+
+[data-theme="dark"] {
+  --bg: #101014;
+  --bg-secondary: #19191F;
+  --bg-elevated: #22222A;
+  --text: #F5F3F0;
+  --text-muted: #AAA7B0;
+  --border: #34343D;
+  --surface-nav: rgba(25, 25, 31, 0.88);
+  --dot-color: rgba(245, 243, 240, 0.08);
+  --ink-stroke: #F5F3F0;
+  --sticker-outline: #22222A;
+
+  --surface-dev: #171B28;
+  --surface-hero-dev: #151924;
+  --surface-design: #211620;
+  --surface-community: #211C17;
+  --surface-hero-community: #1A1713;
+  --notebook-line: rgba(245, 243, 240, 0.07);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-google-sans-flex), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-google-sans-flex), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  line-height: 1.55;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.type-hero {
+  font-size: var(--type-hero);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.type-section {
+  font-size: var(--type-section);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.type-card {
+  font-size: var(--type-card);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.type-body {
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: 1.55;
+  max-width: 65ch;
+}
+
+.type-small {
+  font-size: var(--type-small);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.link-underline {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  body {
+    transition: none;
+  }
+  .link-underline::after {
+    transition: none;
+  }
 }
