@@ -4,24 +4,36 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
-  WORLD_LIST,
   WORLDS,
+  getAboutHref,
   getWorldFromPathname,
   getWorldHref,
-  type WorldId,
 } from "@/lib/config";
 import { gsap, MOTION } from "@/lib/gsap";
 import { useTheme } from "@/components/ThemeProvider";
+import { useWorldTransition } from "@/components/WorldShell";
 
 export function SiteNav() {
   const pathname = usePathname();
   const activeWorld = getWorldFromPathname(pathname);
+  const isAbout = pathname.startsWith("/about");
+  const activeKey: "home" | "about" | null = isAbout
+    ? "about"
+    : pathname === "/"
+      ? "home"
+      : null;
+
   const worldTheme = WORLDS[activeWorld];
   const { theme, toggleTheme } = useTheme();
+  const { navigateWithFolder } = useWorldTransition();
 
-  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
-  const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
+  const itemRefs = useRef<Record<"home" | "about", HTMLAnchorElement | null>>({
+    home: null,
+    about: null,
+  });
   const hostname = useSyncExternalStore(
     () => () => {},
     () => window.location.hostname,
@@ -30,18 +42,25 @@ export function SiteNav() {
 
   useEffect(() => {
     const updateIndicator = () => {
-      const activeEl = itemRefs.current[activeWorld];
       const indicator = indicatorRef.current;
-      const nav = navRef.current;
-      if (!activeEl || !indicator || !nav) return;
+      const pill = pillRef.current;
+      if (!indicator || !pill) return;
+
+      if (!activeKey) {
+        gsap.set(indicator, { opacity: 0 });
+        return;
+      }
+
+      const activeEl = itemRefs.current[activeKey];
+      if (!activeEl) return;
 
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
 
-      const navRect = nav.getBoundingClientRect();
+      const pillRect = pill.getBoundingClientRect();
       const elRect = activeEl.getBoundingClientRect();
-      const targetX = elRect.left - navRect.left;
+      const targetX = elRect.left - pillRect.left;
       const targetWidth = elRect.width;
 
       if (prefersReducedMotion) {
@@ -60,116 +79,204 @@ export function SiteNav() {
     updateIndicator();
     window.addEventListener("resize", updateIndicator, { passive: true });
     return () => window.removeEventListener("resize", updateIndicator);
-  }, [activeWorld]);
+  }, [activeKey]);
+
+  function handleCircularThemeToggle() {
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const btn = toggleBtnRef.current;
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+
+    if (prefersReduced || !btn || !doc.startViewTransition) {
+      toggleTheme();
+      return;
+    }
+
+    const rect = btn.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = doc.startViewTransition(() => {
+      toggleTheme();
+    });
+
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 420,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
+      })
+      .catch(() => {});
+  }
+
+  const homeHref = getWorldHref("home", hostname);
+  const aboutHref = getAboutHref(hostname);
+  const homeExternal = homeHref.startsWith("http");
+  const aboutExternal = aboutHref.startsWith("http");
 
   const activePillBg = worldTheme.colors.accents[0];
   const activePillText = activeWorld === "dev" ? "#FFFFFF" : "#141414";
 
+  if (pathname.startsWith("/dev")) {
+    return null;
+  }
+
+  const linkClass =
+    "relative z-10 inline-flex min-h-[44px] sm:min-h-0 items-center rounded-full px-4 py-2 sm:px-6 sm:py-2 text-sm font-semibold whitespace-nowrap transition-colors duration-200 active:scale-95";
+
   return (
-    <header className="fixed top-4 left-1/2 z-50 -translate-x-1/2 max-w-[calc(100vw-0.75rem)]">
-      <nav
-        ref={navRef}
-        aria-label="Primary navigation"
-        className="relative flex items-center gap-0.5 sm:gap-1 rounded-full p-1 sm:p-1.5 backdrop-blur-md shadow-sm border border-[var(--border)] bg-[var(--surface-nav)] text-[var(--text)]"
-      >
-        <span
-          ref={indicatorRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1 sm:top-1.5 left-0 h-[calc(100%-0.5rem)] sm:h-[calc(100%-0.75rem)] rounded-full opacity-0"
-          style={{ backgroundColor: activePillBg }}
-        />
+    <header className="pointer-events-none fixed top-0 inset-x-0 z-50 mx-auto flex max-w-[1600px] items-center justify-center gap-2 px-[clamp(16px,4vw,72px)] py-3 sm:py-4">
+      {/* Center: Home + About Pill & Theme Toggle */}
+      <div className="pointer-events-auto flex items-center gap-2">
+        <nav aria-label="Primary navigation">
+          <div
+            ref={pillRef}
+            className="relative flex items-center gap-1 rounded-full p-1 sm:p-1.5 backdrop-blur-md shadow-sm border border-[var(--border)] bg-[var(--surface-nav)] text-[var(--text)]"
+          >
+            <span
+              ref={indicatorRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1 sm:top-1.5 left-0 h-[calc(100%-0.5rem)] sm:h-[calc(100%-0.75rem)] rounded-full opacity-0"
+              style={{ backgroundColor: activePillBg }}
+            />
 
-        {WORLD_LIST.map((world) => {
-          const isActive = world.id === activeWorld;
-          const href = getWorldHref(world.id as WorldId, hostname);
-          const isExternal = href.startsWith("http");
-
-          const className =
-            "relative z-10 rounded-full px-2 py-1.5 sm:px-3.5 sm:py-1.5 text-[11px] sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 active:scale-95";
-
-          const style = isActive ? { color: activePillText } : undefined;
-
-          if (isExternal) {
-            return (
+            {homeExternal ? (
               <a
-                key={world.id}
                 ref={(el) => {
-                  itemRefs.current[world.id] = el;
+                  itemRefs.current.home = el;
                 }}
-                href={href}
-                aria-current={isActive ? "page" : undefined}
-                className={className}
-                style={style}
+                href={homeHref}
+                aria-current={activeKey === "home" ? "page" : undefined}
+                onClick={(e) => navigateWithFolder(e, "home", homeHref, true)}
+                className={linkClass}
+                style={
+                  activeKey === "home" ? { color: activePillText } : undefined
+                }
               >
-                {world.navLabel}
+                Home
               </a>
-            );
-          }
+            ) : (
+              <Link
+                ref={(el) => {
+                  itemRefs.current.home = el;
+                }}
+                href={homeHref}
+                aria-current={activeKey === "home" ? "page" : undefined}
+                onClick={(e) => navigateWithFolder(e, "home", homeHref, false)}
+                className={linkClass}
+                style={
+                  activeKey === "home" ? { color: activePillText } : undefined
+                }
+              >
+                Home
+              </Link>
+            )}
 
-          return (
-            <Link
-              key={world.id}
-              ref={(el) => {
-                itemRefs.current[world.id] = el;
-              }}
-              href={href}
-              aria-current={isActive ? "page" : undefined}
-              className={className}
-              style={style}
-            >
-              {world.navLabel}
-            </Link>
-          );
-        })}
+            {aboutExternal ? (
+              <a
+                ref={(el) => {
+                  itemRefs.current.about = el;
+                }}
+                href={aboutHref}
+                aria-current={activeKey === "about" ? "page" : undefined}
+                onClick={(e) =>
+                  navigateWithFolder(e, "about", aboutHref, true)
+                }
+                className={linkClass}
+                style={
+                  activeKey === "about" ? { color: activePillText } : undefined
+                }
+              >
+                About
+              </a>
+            ) : (
+              <Link
+                ref={(el) => {
+                  itemRefs.current.about = el;
+                }}
+                href={aboutHref}
+                aria-current={activeKey === "about" ? "page" : undefined}
+                onClick={(e) =>
+                  navigateWithFolder(e, "about", aboutHref, false)
+                }
+                className={linkClass}
+                style={
+                  activeKey === "about" ? { color: activePillText } : undefined
+                }
+              >
+                About
+              </Link>
+            )}
+          </div>
+        </nav>
 
-        <a
-          href="#contact"
-          className="relative z-10 rounded-full px-2 py-1.5 sm:px-3.5 sm:py-1.5 text-[11px] sm:text-sm font-medium whitespace-nowrap opacity-80 hover:opacity-100 transition-opacity active:scale-95"
-        >
-          Contact
-        </a>
-
+        {/* Separate Theme Toggle Button */}
         <button
+          ref={toggleBtnRef}
           type="button"
-          onClick={toggleTheme}
+          onClick={handleCircularThemeToggle}
           aria-label={
             theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
           }
           title={theme === "dark" ? "Light mode" : "Dark mode"}
-          className="relative z-10 ml-0.5 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text)] transition-transform active:scale-90"
+          className="relative flex h-11 w-11 sm:h-10 sm:w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-nav)] backdrop-blur-md text-[var(--text)] shadow-sm transition-transform active:scale-90 overflow-hidden"
         >
-          {theme === "dark" ? (
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-            </svg>
-          ) : (
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-          )}
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={`absolute transition-all duration-300 ${
+              theme === "dark"
+                ? "rotate-0 scale-100 opacity-100"
+                : "-rotate-90 scale-0 opacity-0"
+            }`}
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={`absolute transition-all duration-300 ${
+              theme === "light"
+                ? "rotate-0 scale-100 opacity-100"
+                : "rotate-90 scale-0 opacity-0"
+            }`}
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
         </button>
-      </nav>
+      </div>
     </header>
   );
 }

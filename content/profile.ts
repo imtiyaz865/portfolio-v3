@@ -8,9 +8,17 @@ export interface JourneyEntry {
   highlights: string[];
 }
 
+export type CertCategory = "ai" | "dev" | "creative";
+
 export interface Certification {
   title: string;
   issuer: string;
+  issued: string;
+  credentialId: string | null;
+  category: CertCategory;
+  status: "passed" | "expired";
+  expiredNote?: string;
+  url?: string;
 }
 
 export const PROFILE = {
@@ -135,15 +143,66 @@ export const JOURNEY: JourneyEntry[] = [
 
 export const CERTIFICATIONS: Certification[] = [
   {
-    title: "Certified Web Professional – E-Commerce Specialist (CWP)",
-    issuer: "CWP",
-  },
-  {
-    title: "Docker Foundations Professional Certificate",
-    issuer: "Docker",
+    title: "AI Essentials 2026",
+    issuer: "Canva",
+    issued: "Oct 2026",
+    credentialId: "3e150f",
+    category: "ai",
+    status: "passed",
+    url: "https://www.canva.com/design-school/certification-award/3e150f3f-0f37-45a5-a2de-246961dd9c6b",
   },
   {
     title: "Claude Academy: AI Fluency for creative work",
     issuer: "Anthropic",
+    issued: "Sep 2026",
+    credentialId: "b2df91e824d715a0b13ec25bf8aa8a86",
+    category: "ai",
+    status: "passed",
+    url: "https://academy.claude.com/verify/b2df91e824d715a0b13ec25bf8aa8a86",
+  },
+  {
+    title: "Neo4j & Generative AI Certification",
+    issuer: "Neo4j",
+    issued: "Sep 2026",
+    credentialId: "16ad8bd4-c3d7-40d9-9f85-c52b7cff2f71",
+    category: "ai",
+    status: "passed",
+    url: "https://graphacademy.neo4j.com/c/16ad8bd4-c3d7-40d9-9f85-c52b7cff2f71",
+  },
+  {
+    title: "Docker Foundations Professional Certificate",
+    issuer: "Docker, Inc",
+    issued: "Sep 2025",
+    credentialId: "c01cc0c0c57593141c1bd8c8e200748056361dfb23ce813053c437e972ba359a",
+    category: "dev",
+    status: "passed",
+    url: "https://www.linkedin.com/learning/certificates/c01cc0c0c57593141c1bd8c8e200748056361dfb23ce813053c437e972ba359a/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_certifications_details%3Bg9JATQZzQmuriRr5h53pdw%3D%3D",
+  },
+  {
+    title: "Essential Skills in Adobe InDesign 2025 Professional Certificate",
+    issuer: "Adobe",
+    issued: "Sep 2025",
+    credentialId: "272de218f738d839b0c83e4b4c726e57bf4cfd742ff29c70c251473956c908e3",
+    category: "creative",
+    status: "passed",
+    url: "https://www.linkedin.com/learning/certificates/272de218f738d839b0c83e4b4c726e57bf4cfd742ff29c70c251473956c908e3/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_certifications_details%3Bg9JATQZzQmuriRr5h53pdw%3D%3D",
+  },
+  {
+    title: "Microsoft Azure AI Essentials Professional Certificate by Microsoft and LinkedIn",
+    issuer: "Microsoft",
+    issued: "Sep 2025",
+    credentialId: "2254e346b31ca580eeb5ee3a6680fc49657cf518e8d1086727ff09c197a15da2",
+    category: "ai",
+    status: "passed",
+    url: "https://www.linkedin.com/learning/certificates/2254e346b31ca580eeb5ee3a6680fc49657cf518e8d1086727ff09c197a15da2/?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_certifications_details%3Bg9JATQZzQmuriRr5h53pdw%3D%3D",
+  },
+  {
+    title: "Certified Web Professional - E-Commerce Specialist (CWP)",
+    issuer: "GreatStack",
+    issued: "Apr 2025",
+    credentialId: "fcomNXZXaUcGTiY0gflox3iGS4vcfjv1",
+    category: "dev",
+    status: "passed",
+    url: "https://www.linkedin.com/safety/go/?url=https%3A%2F%2Fquiz.greatstack.dev%2Fvalidate%2FfcomNXZXaUcGTiY0gflox3iGS4vcfjv1&urlhash=sIpI&mt=OExyIUhiohGe3vgifOPQltJLOhe09ieOQ17HVMK1YbNhQLJkdD0bBt4sIeWABwwIQGMvy3TwXu-9enjDi_Slernk71o65AiBJN78aH28FSmhWFuBdeyhwncUQ0WUTAVwWMijxacBRcGe0DW2zyzgoHWLVM-y2AZbSbUkW4A6nvJbrg&isSdui=true&lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_certifications_details%3Bg9JATQZzQmuriRr5h53pdw%3D%3D",
   },
 ];

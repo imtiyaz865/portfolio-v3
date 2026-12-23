@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useRef, type MouseEvent } from "react";
 import type { WorldId } from "@/lib/config";
-import { Draggable, gsap, registerGsapPlugins, useGSAP } from "@/lib/gsap";
+import { gsap, registerGsapPlugins, useGSAP } from "@/lib/gsap";
 
 export interface DesktopFolderProps {
   worldId: Exclude<WorldId, "home">;
   label: string;
-  description: string;
   accentColor: string;
   cards: readonly string[];
   href: string;
@@ -26,7 +25,6 @@ export interface DesktopFolderProps {
 export function DesktopFolder({
   worldId,
   label,
-  description,
   accentColor,
   cards,
   href,
@@ -39,54 +37,19 @@ export function DesktopFolder({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const flapRef = useRef<SVGGElement>(null);
   const cardsGroupRef = useRef<HTMLDivElement>(null);
-  const didDragRef = useRef(false);
 
-  // Draggable folder on desktop pointers; springs back cleanly; drag never counts as click
+  // Animate flap + fanned arc of peeking cards on hover/focus
   useGSAP(
     () => {
       registerGsapPlugins();
       const prefersReduced = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
-      const isTouch = window.matchMedia("(hover: none)").matches;
 
-      if (prefersReduced || isTouch || !wrapperRef.current) return;
+      if (cardsGroupRef.current) {
+        gsap.set(cardsGroupRef.current, { xPercent: -50 });
+      }
 
-      const d = Draggable.create(wrapperRef.current, {
-        type: "x,y",
-        edgeResistance: 0.75,
-        onPress: () => {
-          didDragRef.current = false;
-        },
-        onDragStart: () => {
-          didDragRef.current = true;
-        },
-        onDragEnd: () => {
-          gsap.to(wrapperRef.current, {
-            x: 0,
-            y: 0,
-            duration: 0.65,
-            ease: "elastic.out(1, 0.55)",
-          });
-          setTimeout(() => {
-            didDragRef.current = false;
-          }, 80);
-        },
-      });
-
-      return () => {
-        d.forEach((inst) => inst.kill());
-      };
-    },
-    { scope: wrapperRef }
-  );
-
-  // Animate flap + peeking cards on hover/focus
-  useGSAP(
-    () => {
-      const prefersReduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
       if (prefersReduced) return;
 
       if (flapRef.current) {
@@ -104,7 +67,7 @@ export function DesktopFolder({
         const cardEls =
           cardsGroupRef.current.querySelectorAll<HTMLElement>("[data-peek-card]");
         gsap.to(cardEls, {
-          y: (i) => (isActive ? -20 - i * 5 : 6),
+          y: (i) => (isActive ? (i === 1 ? -6 : 0) : 10),
           rotation: (i) => (isActive ? (i - 1) * 8 : 0),
           opacity: isActive ? 1 : 0,
           duration: 0.28,
@@ -113,15 +76,15 @@ export function DesktopFolder({
         });
       }
 
-      if (wrapperRef.current && !didDragRef.current) {
+      if (wrapperRef.current) {
         gsap.to(wrapperRef.current, {
-          y: isActive ? -4 : 0,
+          y: isActive ? -6 : 0,
           duration: 0.25,
           ease: "power3.out",
         });
       }
     },
-    { dependencies: [isActive] }
+    { scope: wrapperRef, dependencies: [isActive] }
   );
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -144,40 +107,32 @@ export function DesktopFolder({
   };
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (didDragRef.current) {
-      e.preventDefault();
-      return;
-    }
     onOpen(e, wrapperRef.current, cardsGroupRef.current);
   };
 
   const inner = (
     <div
       ref={wrapperRef}
+      data-cursor-tag="Open"
+      data-cursor-color={accentColor}
       onPointerMove={handlePointerMove}
       onMouseEnter={() => onHoverStart(wrapperRef.current)}
       onMouseLeave={onHoverEnd}
-      className="relative flex w-full flex-col items-center rounded-2xl border p-2.5 sm:flex-row sm:items-center sm:gap-4 sm:p-4 transition-colors duration-200 select-none bg-[var(--bg-secondary)]"
-      style={{
-        borderColor: isActive ? accentColor : "var(--border)",
-      }}
+      className="relative flex h-full w-full flex-col items-center justify-end rounded-2xl px-1.5 py-1 sm:px-3 sm:py-1 select-none"
     >
-      {/* Folder Illustration + 3 Peeking Cards */}
-      <div className="relative shrink-0">
+      {/* Folder Illustration + Peeking Skill Cards (no description tooltip) */}
+      <div className="relative flex items-center justify-center">
         <div
           ref={cardsGroupRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 z-10 flex items-center justify-center"
+          className="pointer-events-none absolute bottom-full mb-2.5 left-1/2 z-10 flex items-center justify-center gap-2 max-w-[calc(100vw-24px)]"
         >
           {cards.slice(0, 3).map((cardTitle, idx) => (
             <div
               key={cardTitle}
               data-peek-card
-              className="absolute w-[92px] rounded-md border border-[var(--ink-stroke)] bg-[var(--bg-elevated)] px-1.5 py-1 text-center text-[10px] font-semibold text-[var(--text)] shadow-sm opacity-0 whitespace-nowrap"
-              style={{
-                zIndex: idx + 1,
-                left: `${(idx - 1) * 20 - 46}px`,
-              }}
+              className="rounded-md border border-[var(--ink-stroke)] bg-[var(--bg-elevated)] px-2 py-0.5 text-center text-[10px] font-semibold text-[var(--text)] shadow-sm opacity-0 whitespace-nowrap"
+              style={{ zIndex: idx + 1 }}
             >
               {cardTitle}
             </div>
@@ -185,12 +140,12 @@ export function DesktopFolder({
         </div>
 
         <svg
-          width="96"
-          height="76"
+          width="136"
+          height="108"
           viewBox="0 0 136 108"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="relative z-20 h-[48px] w-[60px] sm:h-[68px] sm:w-[86px] drop-shadow-[0_4px_10px_rgba(20,20,20,0.08)]"
+          className="relative z-20 h-[clamp(44px,7.5dvh,64px)] w-auto sm:h-[clamp(60px,11dvh,104px)] drop-shadow-[0_6px_12px_rgba(20,20,20,0.12)]"
           aria-hidden="true"
         >
           <g data-folder="back">
@@ -242,19 +197,14 @@ export function DesktopFolder({
         </svg>
       </div>
 
-      {/* Label & compact descriptor */}
-      <div className="mt-1.5 sm:mt-0 text-center sm:text-left min-w-0">
-        <span className="block font-display text-xs sm:text-base font-semibold leading-tight tracking-tight text-[var(--text)]">
-          {label}
-        </span>
-        <span className="mt-0.5 hidden md:block text-xs leading-snug text-[var(--text-muted)] line-clamp-2">
-          {description}
-        </span>
-      </div>
+      {/* Label underneath */}
+      <span className="mt-1.5 text-center font-display text-xs sm:text-sm lg:text-base font-semibold leading-tight tracking-tight text-[var(--text)]">
+        {label}
+      </span>
     </div>
   );
 
-  const linkClass = `block w-full rounded-2xl focus-visible:outline-2 focus-visible:outline-[var(--text)] ${
+  const linkClass = `block h-full w-full rounded-2xl focus-visible:outline-2 focus-visible:outline-[var(--text)] ${
     isActive ? "relative z-30" : "relative z-20"
   }`;
 

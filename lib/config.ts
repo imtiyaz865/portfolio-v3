@@ -118,6 +118,22 @@ export function getWorldHref(worldId: WorldId, hostname?: string): string {
   return world.route;
 }
 
+export function getAboutHref(hostname?: string): string {
+  const host =
+    hostname ??
+    (typeof window !== "undefined" ? window.location.hostname : "");
+
+  const isCustomDomain =
+    Boolean(host) &&
+    (host === SITE_DOMAIN || host.endsWith(`.${SITE_DOMAIN}`));
+
+  if (isCustomDomain) {
+    return `https://${SITE_DOMAIN}/about`;
+  }
+
+  return "/about";
+}
+
 export function getWorldFromPathname(pathname: string): WorldId {
   if (pathname.startsWith("/dev")) return "dev";
   if (pathname.startsWith("/design")) return "design";

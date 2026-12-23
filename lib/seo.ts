@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { PROFILE } from "@/content";
 import { SITE_DOMAIN, WORLDS, type WorldId } from "@/lib/config";
 
-export function getWorldCanonicalUrl(worldId: WorldId): string {
+export function getWorldCanonicalUrl(worldId: WorldId | "about"): string {
+  if (worldId === "about") {
+    return `https://${SITE_DOMAIN}/about`;
+  }
   const world = WORLDS[worldId];
   return world.subdomain
     ? `https://${world.subdomain}.${SITE_DOMAIN}`
@@ -10,7 +13,7 @@ export function getWorldCanonicalUrl(worldId: WorldId): string {
 }
 
 export function buildWorldMetadata(
-  worldId: WorldId,
+  worldId: WorldId | "about",
   title: string,
   description: string
 ): Metadata {

@@ -1,15 +1,35 @@
 import type { Metadata } from "next";
-import { Google_Sans_Flex } from "next/font/google";
+import { Geist, Geist_Mono, Google_Sans_Flex, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { WorldShell } from "@/components/WorldShell";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
+import { FigmaCursor } from "@/components/FigmaCursor";
 import { getPersonJsonLd } from "@/lib/seo";
 
 const googleSansFlex = Google_Sans_Flex({
   variable: "--font-google-sans-flex",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
 });
@@ -30,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${googleSansFlex.variable} h-full`}
+      className={`${googleSansFlex.variable} ${jetbrainsMono.variable} ${geistSans.variable} ${geistMono.variable} h-full`}
       suppressHydrationWarning
     >
       <head>
@@ -45,6 +65,7 @@ export default function RootLayout({
         />
         <ThemeProvider>
           <SmoothScrollProvider>
+            <FigmaCursor />
             <WorldShell>
               <SiteNav />
               {children}

@@ -9,6 +9,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: getWorldCanonicalUrl("about"),
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: getWorldCanonicalUrl("dev"),
       changeFrequency: "monthly",
       priority: 0.9,

@@ -6,9 +6,9 @@
   --bg-secondary: #F6F6F4;
   --bg-elevated: #FFFFFF;
   --text: #141414;
-  --text-muted: #595959;
+  --text-muted: #55555E;
   --border: rgba(20, 20, 20, 0.14);
-  --surface-nav: rgba(255, 255, 255, 0.88);
+  --surface-nav: rgba(255, 255, 255, 0.9);
   --dot-color: rgba(20, 20, 20, 0.085);
   --ink-stroke: #141414;
   --sticker-outline: #FFFFFF;
@@ -25,6 +25,10 @@
   --accent-design: #FF4FD8;
   --accent-community: #FF7A3D;
 
+  --accent-dev-text: #2744E8;
+  --accent-design-text: #B81896;
+  --accent-community-text: #B8420C;
+
   --type-hero: clamp(2.5rem, 5.2vw, 4.75rem);
   --type-section: clamp(1.75rem, 3vw, 2.75rem);
   --type-card: clamp(1.125rem, 1.4vw, 1.375rem);
@@ -33,23 +37,27 @@
 }
 
 [data-theme="dark"] {
-  --bg: #101014;
-  --bg-secondary: #19191F;
-  --bg-elevated: #22222A;
-  --text: #F5F3F0;
-  --text-muted: #AAA7B0;
+  --bg: #0F0F12;
+  --bg-secondary: #18181D;
+  --bg-elevated: #222229;
+  --text: #F4F4F5;
+  --text-muted: #B4B4BD;
   --border: #34343D;
-  --surface-nav: rgba(25, 25, 31, 0.88);
-  --dot-color: rgba(245, 243, 240, 0.08);
-  --ink-stroke: #F5F3F0;
-  --sticker-outline: #22222A;
+  --surface-nav: rgba(24, 24, 29, 0.9);
+  --dot-color: rgba(244, 244, 245, 0.08);
+  --ink-stroke: #F4F4F5;
+  --sticker-outline: transparent;
 
-  --surface-dev: #171B28;
-  --surface-hero-dev: #151924;
-  --surface-design: #211620;
-  --surface-community: #211C17;
-  --surface-hero-community: #1A1713;
-  --notebook-line: rgba(245, 243, 240, 0.07);
+  --surface-dev: #18181D;
+  --surface-hero-dev: #18181D;
+  --surface-design: #18181D;
+  --surface-community: #18181D;
+  --surface-hero-community: #18181D;
+  --notebook-line: rgba(244, 244, 245, 0.06);
+
+  --accent-dev-text: #7C93FF;
+  --accent-design-text: #FF8CE8;
+  --accent-community-text: #FF9C6E;
 }
 
 @theme inline {
@@ -86,6 +94,28 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Circular theme reveal using View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Custom Figma cursor active on mouse devices */
+html.figma-cursor-active,
+html.figma-cursor-active * {
+  cursor: none !important;
+}
+
+html.figma-cursor-active input:not([type="range"]):not([type="button"]),
+html.figma-cursor-active textarea {
+  cursor: text !important;
+}
+
 h1,
 h2,
 h3,
@@ -115,7 +145,7 @@ h4,
 .type-card {
   font-size: var(--type-card);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
   letter-spacing: -0.015em;
 }
 
@@ -161,14 +191,83 @@ h4,
   outline-offset: 3px;
 }
 
+/* Development world — "The portfolio is a running repository" (dark-only) */
+.dev-repo-scope {
+  --font-repo-display: var(--font-martian-mono), ui-monospace, monospace;
+  --font-repo-body: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-repo-code: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --repo-bg: #0F1724;
+  --repo-panel: #172235;
+  --repo-panel-alt: #121B2B;
+  --repo-line: #2A3A55;
+  --repo-text: #E6EDF7;
+  --repo-muted: #93A4BF;
+
+  --repo-cobalt: #5B7CFF;
+  --repo-cobalt-soft: rgba(91, 124, 255, 0.14);
+  --repo-cobalt-ink: #0B1220;
+  --repo-teal: #3DD6B5;
+  --repo-teal-soft: rgba(61, 214, 181, 0.12);
+  --repo-amber: #FFC15E;
+  --repo-amber-soft: rgba(255, 193, 94, 0.13);
+  --repo-red: #F87171;
+  --repo-red-soft: rgba(248, 113, 113, 0.13);
+
+  --repo-line-offset: 1;
+
+  color-scheme: dark;
+  font-family: var(--font-repo-body);
+  background-color: var(--repo-bg);
+  color: var(--repo-text);
+}
+
+.dev-repo-display {
+  font-family: var(--font-repo-display);
+  letter-spacing: -0.04em;
+}
+
+.dev-repo-body {
+  font-family: var(--font-repo-body);
+}
+
+.dev-repo-code {
+  font-family: var(--font-repo-code);
+}
+
+.dev-repo-scope .repo-icon-invert {
+  filter: invert(1);
+}
+
+.repo-caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.85em;
+  margin-left: 0.15em;
+  vertical-align: -0.08em;
+  background-color: var(--repo-cobalt);
+  animation: repo-blink 1s steps(1) infinite;
+}
+
+@keyframes repo-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
   }
-  body {
+  body,
+  .dev-repo-scope {
     transition: none;
   }
   .link-underline::after {
     transition: none;
+  }
+  .repo-caret::after {
+    animation: none;
   }
 }

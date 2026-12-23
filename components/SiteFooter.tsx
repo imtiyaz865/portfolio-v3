@@ -5,14 +5,24 @@ import { useRef, useState } from "react";
 import { PROFILE } from "@/content";
 import { WORLDS, getWorldFromPathname } from "@/lib/config";
 import { gsap } from "@/lib/gsap";
+import { useMagnetic } from "@/lib/useMagnetic";
 
 export function SiteFooter() {
   const pathname = usePathname();
+  if (pathname === "/" || pathname.startsWith("/dev")) {
+    return null;
+  }
+
+  return <SiteFooterInner pathname={pathname} />;
+}
+
+function SiteFooterInner({ pathname }: { pathname: string }) {
   const activeWorld = getWorldFromPathname(pathname);
   const worldTheme = WORLDS[activeWorld];
 
   const [copied, setCopied] = useState(false);
   const miniOrbRef = useRef<SVGSVGElement>(null);
+  const copyBtnRef = useMagnetic<HTMLButtonElement>(0.25);
 
   async function handleCopyEmail() {
     try {
@@ -61,14 +71,19 @@ export function SiteFooter() {
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${PROFILE.email}`}
+                data-cursor-tag="Copy"
+                data-cursor-color="#FFD43B"
                 className="link-underline text-base font-medium"
               >
                 {PROFILE.email}
               </a>
 
               <button
+                ref={copyBtnRef}
                 type="button"
                 onClick={handleCopyEmail}
+                data-cursor-tag="Copy"
+                data-cursor-color="#FFD43B"
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-transform active:scale-95"
                 style={{
                   backgroundColor: worldTheme.colors.accents[0],

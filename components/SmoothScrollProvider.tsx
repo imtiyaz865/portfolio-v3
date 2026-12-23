@@ -14,11 +14,13 @@ import { gsap, ScrollTrigger, registerGsapPlugins } from "@/lib/gsap";
 interface SmoothScrollContextValue {
   stopScroll: () => void;
   startScroll: () => void;
+  scrollToPosition: (y: number, immediate?: boolean) => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue>({
   stopScroll: () => {},
   startScroll: () => {},
+  scrollToPosition: () => {},
 });
 
 export function useSmoothScroll() {
@@ -94,8 +96,18 @@ export function SmoothScrollProvider({
     lenisRef.current?.start();
   }, []);
 
+  const scrollToPosition = useCallback((y: number, immediate = false) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(y, { immediate });
+    } else {
+      window.scrollTo({ top: y, behavior: immediate ? "auto" : "smooth" });
+    }
+  }, []);
+
   return (
-    <SmoothScrollContext.Provider value={{ stopScroll, startScroll }}>
+    <SmoothScrollContext.Provider
+      value={{ stopScroll, startScroll, scrollToPosition }}
+    >
       {children}
     </SmoothScrollContext.Provider>
   );
