@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     "Self-taught developer, designer & video editor, and community builder in Hyderabad, India.",
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var k="imtiyaz_theme";var s=localStorage.getItem(k);var t=s==="dark"||s==="light"?s:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var k="imtiyaz_theme";var s=localStorage.getItem(k);var t=s==="dark"||s==="light"?s:"light";document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();`;
 
 export default function RootLayout({
   children,

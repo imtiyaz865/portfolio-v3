@@ -4,7 +4,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useSyncExternalStore,
 } from "react";
 
@@ -57,23 +56,6 @@ function getServerSnapshot(): ThemeMode {
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-
-  // Sync with system preference changes only if user hasn't explicitly chosen
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (e: MediaQueryListEvent) => {
-      try {
-        if (!localStorage.getItem(THEME_STORAGE_KEY)) {
-          document.documentElement.dataset.theme = e.matches ? "dark" : "light";
-          listeners.forEach((cb) => cb());
-        }
-      } catch {
-        // Ignore
-      }
-    };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   const setTheme = useCallback((next: ThemeMode) => {
     applyTheme(next);
